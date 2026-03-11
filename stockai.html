@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockAI - Clinical Supply Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        /* HEADER */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .header-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .header-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .header-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .header-right {
+            text-align: right;
+            font-size: 0.9rem;
+        }
+
+        .clinic-name {
+            font-weight: 600;
+        }
+
+        .clinic-date {
+            opacity: 0.9;
+            font-size: 0.85rem;
+        }
+
+        /* TAB NAVIGATION */
+        .tab-nav {
+            display: flex;
+            gap: 0.75rem;
+            padding: 1.5rem 2rem;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 1rem;
+        }
+
+        .tab-btn {
+            background: #f3f4f6;
+            color: #6b7280;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .tab-btn.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        /* STATS ROW */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            padding: 0 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #2563eb;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 3rem;
+        }
+
+        /* TAB CONTENT */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* TRACK USAGE TAB */
+        .track-usage-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .track-usage-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+        .privacy-banner {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border-radius: 0.25rem;
+            font-size: 0.85rem;
+            color: #78350f;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .button-group button {
+            flex: 1;
+        }
+
+        /* PARSE RESULTS */
+        .parse-results {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 0.375rem;
+            display: none;
+        }
+
+        .parse-results.show {
+            display: block;
+        }
+
+        .parse-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.9rem;
+        }
+
+        .parse-item:last-child {
+            border-bottom: none;
+        }
+
+        .parse-item strong {
+            color: #2563eb;
+        }
+
+        /* ORDER LIST */
+        .order-list-item {
+            padding: 0.75rem;
+            background: #f3f4f6;
+            margin-bottom: 0.5rem;
+            border-radius: 0.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .order-list-empty {
+            padding: 2rem;
+            text-align: center;
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        .order-subtotal {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #d1d5db;
+            font-weight: 600;
+        }
+
+        .order-gst {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .order-total {
+            font-size: 1.2rem;
+            color: #2563eb;
+            margin-top: 0.5rem;
+        }
+
+        .amtech-bar {
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .amtech-bar button {
+            background: white;
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        .amtech-bar button:hover {
+            background: #f3f4f6;
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: #f3f4f6;
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #d1d5db;
+        }
+
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .status-ok {
+            color: #059669;
+            font-weight: 500;
+        }
+
+        .status-low {
+            color: #d97706;
+            font-weight: 500;
+        }
+
+        .status-critical {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .inventory-section {
+            margin-top: 1.5rem;
+        }
+
+        .inventory-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .inventory-tab {
+            background: none;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #6b7280;
+            transition: all 0.2s;
+        }
+
+        .inventory-tab:hover {
+            color: #1f2937;
+        }
+
+        .inventory-tab.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+
+        .inventory-table-container {
+            overflow-x: auto;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        select {
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.9rem;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="tel"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        /* BOTTOM GRID */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* QUICK ORDER TAB */
+        .quick-order-intro {
+            font-size: 0.95rem;
+            color: #4b5563;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .large-textarea {
+            min-height: 200px;
+        }
+
+        .quick-order-results {
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .quick-order-results.show {
+            display: block;
+        }
+
+        /* MANAGER VIEW */
+        .manager-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .manager-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .savings-card {
+            background: #f0fdf4;
+            border-left: 4px solid #059669;
+        }
+
+        .savings-total {
+            background: #dbeafe;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-top: 1rem;
+            font-weight: 600;
+            color: #1e40af;
+        }
+
+        .chart-container {
+            margin-top: 1rem;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 0.75rem;
+        }
+
+        .chart-label {
+            min-width: 80px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .chart-bar-bg {
+            flex: 1;
+            height: 40px;
+            background: linear-gradient(90deg, #2563eb 0%, #1e40af 100%);
+            border-radius: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.75rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            min-width: 50px;
+        }
+
+        .alerts-section {
+            margin-top: 1.5rem;
+        }
+
+        .alert-item {
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-green {
+            background: #dcfce7;
+            border-left: 3px solid #059669;
+        }
+
+        .alert-amber {
+            background: #fef3c7;
+            border-left: 3px solid #f59e0b;
+        }
+
+        .alert-red {
+            background: #fee2e2;
+            border-left: 3px solid #dc2626;
+        }
+
+        /* MODALS */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 2rem 1rem;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        /* STOCK EDITOR MODAL */
+        .stock-editor-table {
+            width: 100%;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .stock-editor-table th {
+            background: #f3f4f6;
+            padding: 0.5rem;
+        }
+
+        .stock-editor-table td {
+            padding: 0.5rem;
+        }
+
+        .stock-editor-table input,
+        .stock-editor-table select {
+            padding: 0.4rem;
+            width: 100%;
+        }
+
+        .stock-row-delete {
+            width: 30px;
+        }
+
+        /* NOTE REVIEW PANEL */
+        .review-panel {
+            display: none;
+            margin-top: 1rem;
+            border: 2px solid #2563eb;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        .review-panel.show { display: block; }
+        .review-panel-header {
+            background: #eff6ff;
+            border-bottom: 1px solid #bfdbfe;
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .review-panel-header strong { color: #1e40af; font-size: 0.95rem; }
+        .review-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .review-table th {
+            background: #f8fafc;
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+            font-size: 0.8rem;
+            color: #6b7280;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .review-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+        .review-table tr:last-child td { border-bottom: none; }
+        .review-qty-input {
+            width: 65px;
+            padding: 0.3rem 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        .review-remove-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+        }
+        .review-remove-btn:hover { background: #fee2e2; }
+        .review-panel-footer {
+            background: #f8fafc;
+            border-top: 1px solid #e5e7eb;
+            padding: 0.75rem 1rem;
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+        .review-no-match {
+            padding: 1rem;
+            color: #6b7280;
+            font-size: 0.875rem;
+            font-style: italic;
+        }
+
+        /* EMAIL MODAL */
+        .email-preview {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #374151;
+        }
+
+        /* PRIVACY MODAL */
+        .privacy-content {
+            color: #4b5563;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .privacy-content h3 {
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            color: #1f2937;
+        }
+
+        .privacy-content ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .privacy-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* FOOTER */
+        footer {
+            background: #1f2937;
+            color: #d1d5db;
+            padding: 2rem;
+            text-align: center;
+            font-size: 0.85rem;
+            margin-top: 3rem;
+        }
+
+        footer a {
+            color: #93c5fd;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* UTILITY */
+        .text-danger {
+            color: #dc2626;
+        }
+
+        .text-success {
+            color: #059669;
+        }
+
+        .text-warning {
+            color: #f59e0b;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .track-usage-grid,
+            .bottom-grid,
+            .manager-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-left {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="header-left">
+            <div class="header-logo">🏥 StockAI</div>
+            <div class="header-buttons">
+                <button class="header-btn" onclick="openSettings()">⚙️ Settings</button>
+                <button class="header-btn" onclick="openStockEditor()">📦 Edit Stock</button>
+                <button class="header-btn" onclick="openPrivacy()">🔒 Privacy</button>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="clinic-name" id="headerClinicName">Willis Street Medical Centre</div>
+            <div class="clinic-date" id="headerDate"></div>
+        </div>
+    </header>
+
+    <!-- TAB NAVIGATION -->
+    <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('track-usage')">📋 Track Usage</button>
+        <button class="tab-btn" onclick="switchTab('quick-order')">⚡ Quick Order</button>
+        <button class="tab-btn" onclick="switchTab('manager-view')">📊 Manager View</button>
+    </div>
+
+    <!-- STATS ROW -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-label">Total Items</div>
+            <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">In Stock</div>
+            <div class="stat-value" id="statInStock">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Low Stock</div>
+            <div class="stat-value text-warning" id="statLow">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Critical</div>
+            <div class="stat-value text-danger" id="statCritical">0</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- TRACK USAGE TAB -->
+        <div id="track-usage" class="tab-content active">
+            <div class="track-usage-grid">
+                <!-- PASTE CLINICAL NOTE -->
+                <div class="card">
+                    <div class="card-title">📝 Paste Clinical Note</div>
+                    <div class="privacy-banner">
+                        ⚠️ PII Check: Patient names, NHI, and dates are removed before parsing
+                    </div>
+                    <textarea id="noteInput" placeholder="Paste clinical notes here... PII will be detected and removed"></textarea>
+                    <div id="piiWarning" class="text-danger hidden" style="margin-top: 0.5rem; font-size: 0.85rem;"></div>
+                    <button onclick="parseAndPreview()" style="margin-top: 1rem; width: 100%;">🔍 Parse Note</button>
+
+                    <!-- REVIEW PANEL -->
+                    <div id="reviewPanel" class="review-panel">
+                        <div class="review-panel-header">
+                            <strong>✅ Review Detected Items</strong>
+                            <span style="font-size:0.8rem;color:#6b7280;">Edit quantities or remove items before confirming</span>
+                        </div>
+                        <div id="reviewTableWrapper">
+                            <table class="review-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Category</th>
+                                        <th>In Stock</th>
+                                        <th>Qty Used</th>
+                                        <th>After Deduct</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reviewTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="review-panel-footer">
+                            <button class="btn-secondary" onclick="cancelReview()" style="padding:0.5rem 1.25rem;">✗ Cancel</button>
+                            <button onclick="confirmDeduct()" style="padding:0.5rem 1.25rem; background:#16a34a;">✅ Confirm & Deduct Stock</button>
+                        </div>
+                    </div>
+
+                    <div id="parseResults" class="parse-results"></div>
+                </div>
+
+                <!-- ORDER LIST -->
+                <div class="card">
+                    <div class="card-title">📦 Order List (Items Needing Stock)</div>
+                    <div id="orderList" class="order-list-empty">No items needing order yet</div>
+                    <div id="orderSummary" style="margin-top: 1rem;">
+                        <div class="order-subtotal">
+                            Subtotal: <span id="orderSubtotal">$0.00</span>
+                        </div>
+                        <div class="order-gst">
+                            GST (15%): <span id="orderGST">$0.00</span>
+                        </div>
+                        <div class="order-total">
+                            Total: <span id="orderTotal">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="amtech-bar">
+                        <div>📧 Ready to order?</div>
+                        <button onclick="openEmailOrder()">Generate Order Email</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STOCK INVENTORY TABLE -->
+            <div class="card inventory-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <div class="card-title" style="margin: 0;">📊 Stock Inventory</div>
+                    <button class="btn-small" onclick="openStockEditor()">✏️ Edit Inventory</button>
+                </div>
+                
+                <div class="inventory-tabs">
+                    <button class="inventory-tab active" onclick="filterInventory('all')">All Items</button>
+                    <button class="inventory-tab" onclick="filterInventory('critical')">🔴 Critical</button>
+                    <button class="inventory-tab" onclick="filterInventory('low')">🟡 Low</button>
+                    <button class="inventory-tab" onclick="filterInventory('ok')">🟢 OK</button>
+                </div>
+
+                <div class="inventory-table-container">
+                    <table id="inventoryTable">
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>In Stock</th>
+                                <th>Monthly Target</th>
+                                <th>Unit Cost</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- BOTTOM GRID -->
+            <div class="bottom-grid">
+                <!-- USAGE HISTORY -->
+                <div class="card">
+                    <div class="card-title">📜 Usage History</div>
+                    <div id="usageHistory" style="font-size: 0.9rem;">
+                        <div style="color: #9ca3af; text-align: center; padding: 1rem;">No usage yet</div>
+                    </div>
+                </div>
+
+                <!-- MANUAL ADJUSTMENT -->
+                <div class="card">
+                    <div class="card-title">🔧 Manual Stock Adjustment</div>
+                    <div class="form-group">
+                        <label>Select Item</label>
+                        <select id="adjustItem">
+                            <option value="">-- Choose an item --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity Change</label>
+                        <input type="number" id="adjustQty" placeholder="e.g. -5 or +10">
+                    </div>
+                    <div class="form-group">
+                        <label>Reason (optional)</label>
+                        <input type="text" id="adjustReason" placeholder="e.g. Stock take, Expired, Damage">
+                    </div>
+                    <button onclick="manualAdjust()" style="width: 100%;">Apply Adjustment</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUICK ORDER TAB -->
+        <div id="quick-order" class="tab-content">
+            <div class="card">
+                <div class="card-title">⚡ Quick Order</div>
+                <p class="quick-order-intro">Just type what you need in plain English — StockAI will match items, confirm quantities and costs, and prepare your order.</p>
+                
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">What do you need?</label>
+                <textarea id="quickOrderInput" class="large-textarea" placeholder="e.g. I need more dressing packs, a box of nitrile gloves, some opsite and iodosorb..."></textarea>
+                
+                <button onclick="parseQuickOrder()" style="margin-top: 1rem; width: 100%;">⚡ Parse & Build Order</button>
+
+                <div id="quickOrderResults" class="quick-order-results">
+                    <div class="card" style="background: #f9fafb; margin-top: 1.5rem; padding: 1.5rem;">
+                        <div class="card-title">📋 Order Confirmation</div>
+                        <div class="inventory-table-container">
+                            <table id="quickOrderTable">
+                                <thead>
+                                    <tr>
+                                        <th>Item Name</th>
+                                        <th>Amtech Code</th>
+                                        <th>Matched From</th>
+                                        <th>Qty</th>
+                                        <th>Unit Cost</th>
+                                        <th>Line Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="quickOrderBody">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top: 1.5rem; border-top: 1px solid #d1d5db; padding-top: 1rem;">
+                            <div class="order-subtotal">
+                                Subtotal: <span id="quickOrderSubtotal">$0.00</span>
+                            </div>
+                            <div class="order-gst">
+                                GST (15%): <span id="quickOrderGST">$0.00</span>
+                            </div>
+                            <div class="order-total">
+                                Total: <span id="quickOrderTotal">$0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="button-group" style="margin-top: 1.5rem;">
+                            <button onclick="openEmailOrderFromQuick()">✉️ Generate Order Email</button>
+                            <button class="btn-secondary" onclick="clearQuickOrder()">Clear</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MANAGER VIEW TAB -->
+        <div id="manager-view" class="tab-content">
+            <div class="manager-grid">
+                <!-- COST SAVINGS -->
+                <div class="card savings-card">
+                    <div class="card-title">💰 Cost Savings Opportunities</div>
+                    <div class="inventory-table-container">
+                        <table id="savingsTable">
+                            <thead>
+                                <tr>
+                                    <th>Current Item</th>
+                                    <th>Current Price</th>
+                                    <th>Alternative</th>
+                                    <th>Alt Price</th>
+                                    <th>Save/Unit</th>
+                                    <th>Est. Monthly</th>
+                                </tr>
+                            </thead>
+                            <tbody id="savingsBody">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="savings-total">
+                        💰 Total Potential Monthly Saving: <span id="totalSaving">$0.00</span>
+                    </div>
+                </div>
+
+                <!-- SPEND ANALYSIS -->
+                <div class="card">
+                    <div class="card-title">📈 Monthly Spend Analysis</div>
+                    <div class="chart-container">
+                        <div class="chart-bar">
+                            <div class="chart-label">Dressings</div>
+                            <div class="chart-bar-bg" id="chartDressings" style="background: linear-gradient(90deg, #2563eb 0%, #1e40af 100%);"></div>
+                        </div>
+                        <div class="chart-bar">
+                            <div class="chart-label">Topical</div>
+                            <div class="chart-bar-bg" id="chartTopical" style="background: linear-gradient(90deg, #7c3aed 0%, #6d28d9 100%);"></div>
+                        </div>
+                        <div class="chart-bar">
+                            <div class="chart-label">Wound Care</div>
+                            <div class="chart-bar-bg" id="chartWoundCare" style="background: linear-gradient(90deg, #06b6d4 0%, #0891b2 100%);"></div>
+                        </div>
+                        <div class="chart-bar">
+                            <div class="chart-label">PPE</div>
+                            <div class="chart-bar-bg" id="chartPPE" style="background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);"></div>
+                        </div>
+                        <div class="chart-bar">
+                            <div class="chart-label">Misc</div>
+                            <div class="chart-bar-bg" id="chartMisc" style="background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRICE ALERTS -->
+            <div class="card alerts-section">
+                <div class="card-title">🔔 Price Alerts</div>
+                <div id="priceAlerts"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>StockAI Prototype v1.4 · NZ Clinical Supply Tracker · Data stored locally</p>
+        <p style="margin-top: 0.5rem; font-size: 0.75rem;">
+            <a href="https://www.privacy.org.nz/privacy-act-2020/" target="_blank">NZ Privacy Act 2020</a> · 
+            <a href="https://www.health.govt.nz/about-ministry/legislation-and-policy/health-information-privacy-code" target="_blank">Health Information Privacy Code 2020</a>
+        </p>
+    </footer>
+
+    <!-- PRIVACY MODAL -->
+    <div id="privacyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">🔒 Privacy & Data Protection</div>
+            <div class="modal-body privacy-content">
+                <p>StockAI is a clinical supply tracking tool designed for NZ healthcare facilities. Your data privacy and security are paramount.</p>
+                
+                <h3>Data Storage</h3>
+                <p>All data is stored locally in your browser using browser storage (localStorage). No data is sent to external servers.</p>
+
+                <h3>Patient Information</h3>
+                <p>When you paste clinical notes, StockAI automatically detects and removes:</p>
+                <ul>
+                    <li>Patient names and identifiers</li>
+                    <li>NHI (National Health Index) numbers</li>
+                    <li>Dates of birth and appointment dates</li>
+                </ul>
+                <p>Only supply/usage information is retained and tracked.</p>
+
+                <h3>Compliance</h3>
+                <p>This tool complies with:</p>
+                <ul>
+                    <li>Privacy Act 2020</li>
+                    <li>Health Information Privacy Code 2020</li>
+                </ul>
+
+                <h3>Your Clinic Data</h3>
+                <p>Settings such as clinic name, address, and Amtech account are stored locally for convenience. You can clear this data at any time.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('privacyModal')">Close</button>
+                <button onclick="acknowledgePrivacy()">I Understand — Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">⚙️ Settings</div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Clinic Name</label>
+                    <input type="text" id="settingClinicName" placeholder="e.g. Willis Street Medical Centre">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <input type="text" id="settingAddress" placeholder="e.g. 45 Willis Street">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" id="settingCity" placeholder="e.g. Wellington">
+                    </div>
+                    <div class="form-group">
+                        <label>Postcode</label>
+                        <input type="text" id="settingPostcode" placeholder="e.g. 6011">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" id="settingPhone" placeholder="e.g. 04 382 9100">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="settingEmail" placeholder="e.g. orders@clinic.co.nz">
+                </div>
+                <div class="form-group">
+                    <label>GST Number</label>
+                    <input type="text" id="settingGST" placeholder="e.g. 123-456-789">
+                </div>
+                <div class="form-group">
+                    <label>Amtech Account Number</label>
+                    <input type="text" id="settingAmtech" placeholder="e.g. ACC-00234">
+                </div>
+                <div class="form-group">
+                    <label>Ordering Contact (Name)</label>
+                    <input type="text" id="settingContact" placeholder="e.g. Practice Manager">
+                </div>
+                <div class="form-group">
+                    <label>Amtech Sales Rep (optional)</label>
+                    <input type="text" id="settingRep" placeholder="e.g. John Smith">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Low Stock Threshold (%)</label>
+                        <input type="number" id="settingLow" min="0" max="100" placeholder="40">
+                    </div>
+                    <div class="form-group">
+                        <label>Critical Threshold (%)</label>
+                        <input type="number" id="settingCritical" min="0" max="100" placeholder="15">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('settingsModal')">Cancel</button>
+                <button onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STOCK EDITOR MODAL -->
+    <div id="stockEditorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">📦 Edit Stock Inventory</div>
+            <div class="modal-body">
+                <div class="inventory-table-container" style="max-height: 400px; overflow-y: auto;">
+                    <table class="stock-editor-table">
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>In Stock</th>
+                                <th>Monthly Target</th>
+                                <th>Unit Cost</th>
+                                <th>Amtech Code</th>
+                                <th>Alt Code</th>
+                                <th style="width: 30px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="stockEditorBody">
+                        </tbody>
+                    </table>
+                </div>
+                <button onclick="addNewStockItem()" style="margin-top: 1rem; width: 100%;">+ Add New Item</button>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('stockEditorModal')">Cancel</button>
+                <button onclick="saveStockEditor()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EMAIL ORDER MODAL -->
+    <div id="emailOrderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">📧 Generate Order Email</div>
+            <div class="modal-body">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Email Preview:</label>
+                <div class="email-preview" id="emailPreview"></div>
+                <div class="button-group">
+                    <button onclick="openInEmailClient()">✉️ Open in Email Client</button>
+                    <button onclick="generateOrderPDF()" style="background:#dc2626;">📄 Download PDF</button>
+                    <button class="btn-secondary" onclick="exportCSV()">📊 Export CSV</button>
+                    <button class="btn-secondary" onclick="copyEmailText()">📋 Copy Text</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('emailOrderModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        // ============ DATA & STATE ============
+        let stock = [
+            { id:'dressing_pack', name:'Dressing Pack', category:'Wound Care', qty:25, monthlyTarget:40, costEach:3.50, amtechCode:'AM-60890', altCode:'', aliases:['dressing pack','wound pack','procedure pack','dressing packs','treatment pack'] },
+            { id:'silver_nitrate', name:'Silver Nitrate Dressing', category:'Dressings', qty:24, monthlyTarget:30, costEach:7.50, amtechCode:'AM-10421', altCode:'', aliases:['silver nitrate dressing','silver nitrate','silvernitrate','silver nitrate applicator','silver dressing'] },
+            { id:'opsite_large', name:'Opsite Large', category:'Dressings', qty:18, monthlyTarget:20, costEach:4.80, amtechCode:'AM-20145', altCode:'', aliases:['large opsite','opsite large','large op-site','opsite l','large opsite dressing'] },
+            { id:'opsite_small', name:'Opsite Small', category:'Dressings', qty:30, monthlyTarget:25, costEach:2.90, amtechCode:'AM-20144', altCode:'', aliases:['small opsite','opsite small','small op-site','opsite s'] },
+            { id:'mepore', name:'Mepore 10x10cm', category:'Dressings', qty:40, monthlyTarget:50, costEach:1.65, amtechCode:'AM-30871', altCode:'', aliases:['mepore','mepore dressing','mepore 10x10','10x10 dressing'] },
+            { id:'aquacel', name:'Aquacel AG Extra', category:'Dressings', qty:8, monthlyTarget:20, costEach:14.20, amtechCode:'AM-40233', altCode:'', aliases:['aquacel','aquacel ag','aquacel ag extra','hydrofibre'] },
+            { id:'mepilex', name:'Mepilex Border', category:'Dressings', qty:12, monthlyTarget:15, costEach:10.50, amtechCode:'AM-40512', altCode:'', aliases:['mepilex','mepilex border','mepilex lite'] },
+            { id:'iodosorb', name:'Iodosorb Ointment', category:'Topical', qty:5, monthlyTarget:8, costEach:22.00, amtechCode:'AM-51034', altCode:'', aliases:['iodosorb','iodosorb ointment','iadosorb','iodosob','iodoflex'] },
+            { id:'flaminal', name:'Flaminal Forte', category:'Topical', qty:3, monthlyTarget:6, costEach:32.50, amtechCode:'AM-51209', altCode:'', aliases:['flaminal','flaminal forte','flaminal hydro'] },
+            { id:'inadine', name:'Inadine Dressing', category:'Dressings', qty:20, monthlyTarget:25, costEach:3.20, amtechCode:'AM-10895', altCode:'', aliases:['inadine','inadine dressing','iodine dressing'] },
+            { id:'gauze_swab', name:'Gauze Swabs (pack of 5)', category:'Wound Care', qty:60, monthlyTarget:80, costEach:0.80, amtechCode:'AM-60112', altCode:'', aliases:['gauze','gauze swab','gauze swabs','swabs','swab'] },
+            { id:'saline_sachet', name:'Saline Sachet 20ml', category:'Wound Care', qty:45, monthlyTarget:60, costEach:0.55, amtechCode:'AM-60445', altCode:'', aliases:['saline','saline sachet','normal saline','nacl sachet','saline flush','sodium chloride'] },
+            { id:'wound_closure', name:'Steri-Strips / Wound Closure', category:'Wound Care', qty:20, monthlyTarget:15, costEach:2.10, amtechCode:'AM-61002', altCode:'', aliases:['steri strip','steri-strip','steristrip','wound closure strip','skin closure'] },
+            { id:'paraffin_gauze', name:'Paraffin Gauze Dressing', category:'Wound Care', qty:30, monthlyTarget:35, costEach:1.20, amtechCode:'AM-10788', altCode:'', aliases:['paraffin gauze','jelonet','tulle','paraffin dressing'] },
+            { id:'sterile_gloves_sm', name:'Sterile Gloves Small', category:'PPE', qty:40, monthlyTarget:50, costEach:1.50, amtechCode:'AM-70301', altCode:'', aliases:['sterile gloves small','sterile gloves s','small sterile gloves'] },
+            { id:'sterile_gloves_md', name:'Sterile Gloves Medium', category:'PPE', qty:35, monthlyTarget:50, costEach:1.50, amtechCode:'AM-70302', altCode:'', aliases:['sterile gloves medium','sterile gloves','pair sterile gloves','sterile glove'] },
+            { id:'sterile_gloves_lg', name:'Sterile Gloves Large', category:'PPE', qty:20, monthlyTarget:30, costEach:1.50, amtechCode:'AM-70303', altCode:'', aliases:['sterile gloves large','sterile gloves lg','large sterile gloves'] },
+            { id:'apron', name:'Disposable Apron', category:'PPE', qty:100, monthlyTarget:120, costEach:0.22, amtechCode:'AM-70891', altCode:'', aliases:['apron','disposable apron','plastic apron','poly apron'] },
+            { id:'nitrile_gloves', name:'Nitrile Gloves (box 100)', category:'PPE', qty:4, monthlyTarget:6, costEach:16.50, amtechCode:'AM-70450', altCode:'', aliases:['nitrile gloves','nitrile','exam gloves','examination gloves','gloves','box of gloves'] },
+            { id:'mask_surgical', name:'Surgical Mask (box 50)', category:'PPE', qty:3, monthlyTarget:5, costEach:14.00, amtechCode:'AM-70670', altCode:'', aliases:['surgical mask','mask','face mask','procedure mask'] },
+            { id:'zinc_tape', name:'Zinc Oxide Tape', category:'Misc', qty:14, monthlyTarget:10, costEach:2.00, amtechCode:'AM-80234', altCode:'', aliases:['zinc oxide tape','zinc tape','zinc oxide','zot'] },
+            { id:'crepe_bandage', name:'Crepe Bandage 10cm', category:'Misc', qty:22, monthlyTarget:20, costEach:1.40, amtechCode:'AM-80556', altCode:'', aliases:['crepe bandage','crepe','bandage','crepe 10cm','cotton crepe'] },
+            { id:'cotton_wool', name:'Cotton Wool Roll', category:'Misc', qty:6, monthlyTarget:8, costEach:2.50, amtechCode:'AM-80123', altCode:'', aliases:['cotton wool','cotton roll','cotton'] },
+            { id:'micropore', name:'Micropore Tape', category:'Misc', qty:16, monthlyTarget:12, costEach:1.60, amtechCode:'AM-80341', altCode:'', aliases:['micropore','micropore tape','paper tape','surgical tape','hypafix'] },
+        ];
+
+        let settings = {
+            name: 'Willis Street Medical Centre',
+            address: '45 Willis Street, Wellington Central',
+            city: 'Wellington',
+            postcode: '6011',
+            phone: '04 382 9100',
+            email: 'orders@willisstreetmedical.co.nz',
+            gst: '123-456-789',
+            amtech_acc: 'ACC-00234',
+            contact: 'Practice Manager',
+            rep: '',
+            low_threshold: 40,
+            critical_threshold: 15
+        };
+
+        let usageHistory = [];
+        let orderItems = [];
+        let currentInventoryFilter = 'all';
+        let privacyAcknowledged = false;
+
+        // ============ INITIALIZATION ============
+        function init() {
+            loadDataFromStorage();
+            updateHeaderDate();
+            updateStats();
+            renderInventory();
+            populateAdjustDropdown();
+            renderCostSavings();
+            renderSpendAnalysis();
+            renderPriceAlerts();
+            
+            if (!privacyAcknowledged) {
+                openModal('privacyModal');
+            }
+        }
+
+        function updateHeaderDate() {
+            const today = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('headerDate').textContent = today.toLocaleDateString('en-NZ', options);
+            document.getElementById('headerClinicName').textContent = settings.name;
+        }
+
+        // ============ STORAGE ============
+        function saveDataToStorage() {
+            localStorage.setItem('stockai_stock', JSON.stringify(stock));
+            localStorage.setItem('stockai_settings', JSON.stringify(settings));
+            localStorage.setItem('stockai_usage', JSON.stringify(usageHistory));
+            localStorage.setItem('stockai_order', JSON.stringify(orderItems));
+            localStorage.setItem('stockai_privacy', JSON.stringify(privacyAcknowledged));
+        }
+
+        function loadDataFromStorage() {
+            const savedStock = localStorage.getItem('stockai_stock');
+            const savedSettings = localStorage.getItem('stockai_settings');
+            const savedUsage = localStorage.getItem('stockai_usage');
+            const savedOrder = localStorage.getItem('stockai_order');
+            const savedPrivacy = localStorage.getItem('stockai_privacy');
+
+            if (savedStock) stock = JSON.parse(savedStock);
+            if (savedSettings) settings = JSON.parse(savedSettings);
+            if (savedUsage) usageHistory = JSON.parse(savedUsage);
+            if (savedOrder) orderItems = JSON.parse(savedOrder);
+            if (savedPrivacy) privacyAcknowledged = JSON.parse(savedPrivacy);
+        }
+
+        // ============ STATS ============
+        function updateStats() {
+            const total = stock.length;
+            const inStock = stock.filter(item => item.qty > 0).length;
+            const critical = stock.filter(item => item.qty <= item.monthlyTarget * (settings.critical_threshold / 100)).length;
+            const low = stock.filter(item => item.qty > item.monthlyTarget * (settings.critical_threshold / 100) && item.qty <= item.monthlyTarget * (settings.low_threshold / 100)).length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statInStock').textContent = inStock;
+            document.getElementById('statCritical').textContent = critical;
+            document.getElementById('statLow').textContent = low;
+        }
+
+        // ============ PII DETECTION ============
+        function detectPII(text) {
+            const piiPatterns = {
+                nhi: /\b\d{7}\b/g,
+                dob: /\b\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4}\b/g,
+                titles: /\b(Mr|Mrs|Ms|Dr|Miss|Sir|Madam)\s+[A-Z][a-z]+/g
+            };
+
+            let detected = [];
+            if (piiPatterns.nhi.test(text)) detected.push('NHI numbers');
+            if (piiPatterns.dob.test(text)) detected.push('Dates');
+            if (piiPatterns.titles.test(text)) detected.push('Patient names');
+
+            return detected;
+        }
+
+        function removePII(text) {
+            text = text.replace(/\b\d{7}\b/g, '[NHI]');
+            text = text.replace(/\b\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4}\b/g, '[DATE]');
+            text = text.replace(/\b(Mr|Mrs|Ms|Dr|Miss|Sir|Madam)\s+[A-Z][a-z]+/g, '[NAME]');
+            return text;
+        }
+
+        // ============ PARSING ============
+        function findMatchingItem(searchText) {
+            const lower = searchText.toLowerCase().trim();
+            
+            for (let item of stock) {
+                if (item.name.toLowerCase().includes(lower)) {
+                    return item;
+                }
+                if (item.aliases && item.aliases.some(alias => lower.includes(alias))) {
+                    return item;
+                }
+            }
+            return null;
+        }
+
+        function parseNote(text) {
+            const lower = text.toLowerCase();
+            const found = [];
+            const usedIds = new Set();
+
+            // Map of number words to digits
+            const numWords = {
+                'one':1,'two':2,'three':3,'four':4,'five':5,
+                'six':6,'seven':7,'eight':8,'nine':9,'ten':10
+            };
+
+            for (let item of stock) {
+                if (usedIds.has(item.id)) continue;
+
+                const allAliases = [item.name.toLowerCase(), ...(item.aliases || [])];
+
+                for (let alias of allAliases) {
+                    const idx = lower.indexOf(alias);
+                    if (idx === -1) continue;
+
+                    // Grab context around the match
+                    const before = lower.substring(Math.max(0, idx - 60), idx);
+                    const after  = lower.substring(idx + alias.length, idx + alias.length + 30);
+
+                    let qty = 1;
+
+                    // Priority 1: "x2" or "x 2" anywhere immediately before/after
+                    let m = before.match(/\bx\s*(\d+)\s*$/) || after.match(/^[,\s]*x\s*(\d+)\b/i);
+                    if (m) {
+                        qty = parseInt(m[1]);
+                    }
+                    // Priority 2: digit immediately before alias e.g. "applied 2 dressing"
+                    else if ((m = before.match(/(\d+)\s*(?:x\s*)?$/))) {
+                        qty = parseInt(m[1]);
+                    }
+                    // Priority 3: number word in the 40 chars before alias
+                    else {
+                        const nearBefore = before.slice(-40);
+                        for (let [word, num] of Object.entries(numWords)) {
+                            if (new RegExp('\\b' + word + '\\b').test(nearBefore)) {
+                                qty = num;
+                                break;
+                            }
+                        }
+                    }
+
+                    found.push({ item, qty });
+                    usedIds.add(item.id);
+                    break; // stop checking other aliases for this item
+                }
+            }
+
+            return found;
+        }
+
+        // Step 1: parse and show review panel (no stock change yet)
+        function parseAndPreview() {
+            const noteText = document.getElementById('noteInput').value;
+            if (!noteText.trim()) {
+                alert('Please paste a clinical note');
+                return;
+            }
+
+            const piiDetected = detectPII(noteText);
+            const piiWarningEl = document.getElementById('piiWarning');
+            if (piiDetected.length > 0) {
+                piiWarningEl.textContent = '⚠️ Detected: ' + piiDetected.join(', ') + ' — these will be removed before parsing';
+                piiWarningEl.classList.remove('hidden');
+            } else {
+                piiWarningEl.classList.add('hidden');
+            }
+
+            const cleanedText = removePII(noteText);
+            const parsedItems = parseNote(cleanedText);
+
+            if (parsedItems.length === 0) {
+                alert('No supply items recognised in the note. Check the wording and try again.');
+                return;
+            }
+
+            // Build review table rows
+            const tbody = document.getElementById('reviewTableBody');
+            tbody.innerHTML = '';
+            parsedItems.forEach((pi, idx) => {
+                const afterQty = pi.item.qty - pi.qty;
+                const afterClass = afterQty <= 0 ? 'color:#ef4444;font-weight:600;' : afterQty < 5 ? 'color:#f59e0b;font-weight:600;' : '';
+                const row = document.createElement('tr');
+                row.id = `review-row-${idx}`;
+                row.dataset.itemId = pi.item.id;
+                row.innerHTML = `
+                    <td><strong>${pi.item.name}</strong></td>
+                    <td style="color:#6b7280;font-size:0.85rem;">${pi.item.category}</td>
+                    <td>${pi.item.qty}</td>
+                    <td><input class="review-qty-input" type="number" min="0" value="${pi.qty}" id="review-qty-${idx}"></td>
+                    <td><span id="review-after-${idx}" style="${afterClass}">${afterQty}</span></td>
+                    <td><button class="review-remove-btn" onclick="removeReviewRow(${idx})" title="Remove this item">🗑</button></td>
+                `;
+                tbody.appendChild(row);
+
+                // Live update "after" column when qty changes
+                document.getElementById(`review-qty-${idx}`).addEventListener('input', function() {
+                    const newQty = parseInt(this.value) || 0;
+                    const newAfter = pi.item.qty - newQty;
+                    const afterEl = document.getElementById(`review-after-${idx}`);
+                    afterEl.textContent = newAfter;
+                    afterEl.style.cssText = newAfter <= 0 ? 'color:#ef4444;font-weight:600;' : newAfter < 5 ? 'color:#f59e0b;font-weight:600;' : '';
+                });
+            });
+
+            document.getElementById('reviewPanel').classList.add('show');
+        }
+
+        function removeReviewRow(idx) {
+            const row = document.getElementById(`review-row-${idx}`);
+            if (row) row.remove();
+            // Hide panel if no rows left
+            if (document.getElementById('reviewTableBody').children.length === 0) {
+                document.getElementById('reviewPanel').classList.remove('show');
+            }
+        }
+
+        function cancelReview() {
+            document.getElementById('reviewPanel').classList.remove('show');
+            document.getElementById('reviewTableBody').innerHTML = '';
+        }
+
+        // Step 2: user confirms — now actually deduct stock
+        function confirmDeduct() {
+            const rows = document.querySelectorAll('#reviewTableBody tr[id^="review-row-"]');
+            if (rows.length === 0) {
+                alert('No items to confirm.');
+                return;
+            }
+
+            let deducted = [];
+            rows.forEach((row, i) => {
+                const itemId = row.dataset.itemId;
+                const qtyInput = row.querySelector('.review-qty-input');
+                const qty = parseInt(qtyInput ? qtyInput.value : 0) || 0;
+                if (qty <= 0) return;
+
+                const item = stock.find(s => s.id === itemId);
+                if (!item) return;
+
+                item.qty = Math.max(0, item.qty - qty);
+                deducted.push({ name: item.name, qty: qty });
+            });
+
+            if (deducted.length === 0) {
+                alert('No valid quantities to deduct.');
+                return;
+            }
+
+            usageHistory.push({
+                date: new Date().toLocaleString('en-NZ'),
+                items: deducted
+            });
+
+            updateStats();
+            renderInventory();
+            renderUsageHistory();
+            populateAdjustDropdown();
+            saveDataToStorage();
+
+            // Clear and hide review panel
+            document.getElementById('reviewPanel').classList.remove('show');
+            document.getElementById('reviewTableBody').innerHTML = '';
+            document.getElementById('noteInput').value = '';
+            document.getElementById('noteInput').placeholder = 'Note cleared for privacy';
+            document.getElementById('piiWarning').classList.add('hidden');
+
+            // Show success flash
+            const resultsDiv = document.getElementById('parseResults');
+            let html = '<strong>✅ Stock updated:</strong>';
+            deducted.forEach(d => {
+                html += `<div class="parse-item"><strong>${d.name}:</strong> −${d.qty} deducted</div>`;
+            });
+            resultsDiv.innerHTML = html;
+            resultsDiv.classList.add('show');
+            setTimeout(() => resultsDiv.classList.remove('show'), 5000);
+        }
+
+        // Legacy alias kept for any existing calls
+        function parseAndDeduct() { parseAndPreview(); }
+
+        // ============ QUICK ORDER ============
+        function parseQuickOrder() {
+            const input = document.getElementById('quickOrderInput').value;
+            if (!input.trim()) {
+                alert('Please enter items you need');
+                return;
+            }
+
+            const parsedItems = parseNote(input);
+            if (parsedItems.length === 0) {
+                alert('No items matched');
+                return;
+            }
+
+            const results = [];
+            for (let item of parsedItems) {
+                let qty = item.qty;
+                if (qty === 1 && item.item.qty < item.item.monthlyTarget) {
+                    qty = Math.max(1, item.item.monthlyTarget - item.item.qty);
+                }
+                results.push({
+                    item: item.item,
+                    qty: qty,
+                    matched: item.qty > 1 ? `${item.qty} mentioned` : 'auto-calculated'
+                });
+            }
+
+            renderQuickOrderTable(results);
+            document.getElementById('quickOrderResults').classList.add('show');
+        }
+
+        function renderQuickOrderTable(items) {
+            const tbody = document.getElementById('quickOrderBody');
+            tbody.innerHTML = '';
+            let subtotal = 0;
+
+            for (let result of items) {
+                const lineTotal = result.item.costEach * result.qty;
+                subtotal += lineTotal;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${result.item.name}</td>
+                    <td>${result.item.amtechCode}</td>
+                    <td>${result.matched}</td>
+                    <td><input type="number" value="${result.qty}" min="1" onchange="recalcQuickOrder()"></td>
+                    <td>$${result.item.costEach.toFixed(2)}</td>
+                    <td>$${lineTotal.toFixed(2)}</td>
+                `;
+                tbody.appendChild(row);
+            }
+
+            updateQuickOrderTotals();
+        }
+
+        function recalcQuickOrder() {
+            updateQuickOrderTotals();
+        }
+
+        function updateQuickOrderTotals() {
+            const rows = document.querySelectorAll('#quickOrderBody tr');
+            let subtotal = 0;
+
+            rows.forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                const costCell = row.cells[4].textContent;
+                const cost = parseFloat(costCell.replace('$', ''));
+                const qty = parseInt(inputs[0].value) || 0;
+                subtotal += cost * qty;
+            });
+
+            const gst = subtotal * 0.15;
+            const total = subtotal + gst;
+
+            document.getElementById('quickOrderSubtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('quickOrderGST').textContent = '$' + gst.toFixed(2);
+            document.getElementById('quickOrderTotal').textContent = '$' + total.toFixed(2);
+        }
+
+        function clearQuickOrder() {
+            document.getElementById('quickOrderInput').value = '';
+            document.getElementById('quickOrderResults').classList.remove('show');
+        }
+
+        // ============ ORDER MANAGEMENT ============
+        function updateOrderList() {
+            const orderDiv = document.getElementById('orderList');
+            orderDiv.innerHTML = '';
+
+            if (orderItems.length === 0) {
+                orderDiv.className = 'order-list-empty';
+                orderDiv.textContent = 'No items needing order yet';
+                document.getElementById('orderSubtotal').textContent = '$0.00';
+                document.getElementById('orderGST').textContent = '$0.00';
+                document.getElementById('orderTotal').textContent = '$0.00';
+                return;
+            }
+
+            orderDiv.className = '';
+            let subtotal = 0;
+
+            for (let order of orderItems) {
+                const item = stock.find(s => s.id === order.id);
+                if (item) {
+                    const lineTotal = item.costEach * order.qty;
+                    subtotal += lineTotal;
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'order-list-item';
+                    itemDiv.innerHTML = `
+                        <span>${item.name} x${order.qty}</span>
+                        <span>$${lineTotal.toFixed(2)}</span>
+                    `;
+                    orderDiv.appendChild(itemDiv);
+                }
+            }
+
+            const gst = subtotal * 0.15;
+            const total = subtotal + gst;
+            document.getElementById('orderSubtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('orderGST').textContent = '$' + gst.toFixed(2);
+            document.getElementById('orderTotal').textContent = '$' + total.toFixed(2);
+        }
+
+        // ============ INVENTORY ============
+        function renderInventory() {
+            const tbody = document.getElementById('inventoryBody');
+            tbody.innerHTML = '';
+
+            let filtered = stock;
+            if (currentInventoryFilter === 'critical') {
+                filtered = stock.filter(s => s.qty <= s.monthlyTarget * (settings.critical_threshold / 100));
+            } else if (currentInventoryFilter === 'low') {
+                filtered = stock.filter(s => s.qty > s.monthlyTarget * (settings.critical_threshold / 100) && s.qty <= s.monthlyTarget * (settings.low_threshold / 100));
+            } else if (currentInventoryFilter === 'ok') {
+                filtered = stock.filter(s => s.qty > s.monthlyTarget * (settings.low_threshold / 100));
+            }
+
+            for (let item of filtered) {
+                let statusClass = 'status-ok';
+                let statusText = '✓ OK';
+                
+                if (item.qty <= item.monthlyTarget * (settings.critical_threshold / 100)) {
+                    statusClass = 'status-critical';
+                    statusText = '🔴 CRITICAL';
+                    if (!orderItems.find(o => o.id === item.id)) {
+                        orderItems.push({ id: item.id, qty: Math.max(1, item.monthlyTarget - item.qty) });
+                    }
+                } else if (item.qty <= item.monthlyTarget * (settings.low_threshold / 100)) {
+                    statusClass = 'status-low';
+                    statusText = '🟡 LOW';
+                    if (!orderItems.find(o => o.id === item.id)) {
+                        orderItems.push({ id: item.id, qty: Math.max(1, item.monthlyTarget - item.qty) });
+                    }
+                }
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.category}</td>
+                    <td>${item.qty}</td>
+                    <td>${item.monthlyTarget}</td>
+                    <td>$${item.costEach.toFixed(2)}</td>
+                    <td class="${statusClass}">${statusText}</td>
+                `;
+                tbody.appendChild(row);
+            }
+
+            updateOrderList();
+            saveDataToStorage();
+        }
+
+        function filterInventory(filter) {
+            currentInventoryFilter = filter;
+            
+            document.querySelectorAll('.inventory-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            renderInventory();
+        }
+
+        // ============ USAGE HISTORY ============
+        function renderUsageHistory() {
+            const historyDiv = document.getElementById('usageHistory');
+            historyDiv.innerHTML = '';
+
+            if (usageHistory.length === 0) {
+                historyDiv.innerHTML = '<div style="color: #9ca3af; text-align: center; padding: 1rem;">No usage history yet</div>';
+                return;
+            }
+
+            for (let entry of usageHistory.slice().reverse()) {
+                const entryDiv = document.createElement('div');
+                entryDiv.style.marginBottom = '1rem';
+                entryDiv.style.paddingBottom = '1rem';
+                entryDiv.style.borderBottom = '1px solid #e5e7eb';
+                
+                let itemsHtml = '';
+                for (let item of entry.items) {
+                    itemsHtml += `<div>• ${item.name} (${item.qty})</div>`;
+                }
+
+                entryDiv.innerHTML = `
+                    <div style="font-size: 0.85rem; color: #6b7280;">${entry.date}</div>
+                    <div style="margin-top: 0.25rem;">${itemsHtml}</div>
+                `;
+                historyDiv.appendChild(entryDiv);
+            }
+        }
+
+        // ============ MANUAL ADJUSTMENT ============
+        function populateAdjustDropdown() {
+            const select = document.getElementById('adjustItem');
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">-- Choose an item --</option>';
+
+            for (let item of stock) {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = item.name;
+                select.appendChild(option);
+            }
+
+            select.value = currentValue;
+        }
+
+        function manualAdjust() {
+            const itemId = document.getElementById('adjustItem').value;
+            const qty = parseInt(document.getElementById('adjustQty').value);
+            const reason = document.getElementById('adjustReason').value || 'Manual adjustment';
+
+            if (!itemId) {
+                alert('Please select an item');
+                return;
+            }
+
+            if (isNaN(qty) || qty === 0) {
+                alert('Please enter a quantity');
+                return;
+            }
+
+            const item = stock.find(s => s.id === itemId);
+            if (!item) return;
+
+            item.qty += qty;
+            if (item.qty < 0) item.qty = 0;
+
+            usageHistory.push({
+                date: new Date().toLocaleString('en-NZ'),
+                items: [{ name: item.name + ' (' + reason + ')', qty: qty }]
+            });
+
+            renderUsageHistory();
+            updateStats();
+            renderInventory();
+            saveDataToStorage();
+
+            document.getElementById('adjustQty').value = '';
+            document.getElementById('adjustReason').value = '';
+            document.getElementById('adjustItem').value = '';
+        }
+
+        // ============ COST SAVINGS ============
+        function renderCostSavings() {
+            const alternatives = [
+                { current: 'Aquacel AG Extra', currentPrice: 14.20, alternative: 'Biatain Alginate', altPrice: 10.80 },
+                { current: 'Mepilex Border', currentPrice: 10.50, alternative: 'Allevyn Gentle Border', altPrice: 8.20 },
+                { current: 'Flaminal Forte', currentPrice: 32.50, alternative: 'Intrasite Gel', altPrice: 24.00 },
+                { current: 'Iodosorb Ointment', currentPrice: 22.00, alternative: 'Inadine Dressing', altPrice: 3.20 },
+                { current: 'Sterile Gloves (all sizes)', currentPrice: 1.50, alternative: 'Biogel Indicator', altPrice: 1.20 }
+            ];
+
+            const tbody = document.getElementById('savingsBody');
+            tbody.innerHTML = '';
+            let totalSaving = 0;
+
+            for (let alt of alternatives) {
+                const savePerUnit = alt.currentPrice - alt.altPrice;
+                const currentItem = stock.find(s => s.name.includes(alt.current.split(' ')[0]));
+                const monthlyTarget = currentItem ? currentItem.monthlyTarget : 20;
+                const monthlySave = savePerUnit * monthlyTarget;
+                totalSaving += monthlySave;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${alt.current}</td>
+                    <td>$${alt.currentPrice.toFixed(2)}</td>
+                    <td>${alt.alternative}</td>
+                    <td>$${alt.altPrice.toFixed(2)}</td>
+                    <td>$${savePerUnit.toFixed(2)}</td>
+                    <td style="font-weight: 600; color: #059669;">$${monthlySave.toFixed(2)}</td>
+                `;
+                tbody.appendChild(row);
+            }
+
+            document.getElementById('totalSaving').textContent = '$' + totalSaving.toFixed(2);
+        }
+
+        // ============ SPEND ANALYSIS ============
+        function renderSpendAnalysis() {
+            const categories = {
+                'Dressings': 0,
+                'Topical': 0,
+                'Wound Care': 0,
+                'PPE': 0,
+                'Misc': 0
+            };
+
+            for (let item of stock) {
+                if (categories.hasOwnProperty(item.category)) {
+                    categories[item.category] += item.monthlyTarget * item.costEach;
+                }
+            }
+
+            const maxSpend = Math.max(...Object.values(categories));
+
+            for (let [category, spend] of Object.entries(categories)) {
+                const percentage = (spend / maxSpend) * 100;
+                const barEl = document.getElementById('chart' + category.replace(' ', ''));
+                if (barEl) {
+                    barEl.style.width = percentage + '%';
+                    barEl.textContent = '$' + spend.toFixed(0);
+                }
+            }
+        }
+
+        // ============ PRICE ALERTS ============
+        function renderPriceAlerts() {
+            const alerts = [
+                { item: 'Silver Nitrate Dressing', prev: 6.80, current: 7.50, status: 'amber' },
+                { item: 'Nitrile Gloves (box 100)', prev: 14.20, current: 16.50, status: 'red' },
+                { item: 'Saline Sachet 20ml', prev: 0.60, current: 0.55, status: 'green' },
+                { item: 'Aquacel AG Extra', prev: 13.00, current: 14.20, status: 'amber' }
+            ];
+
+            const alertsDiv = document.getElementById('priceAlerts');
+            alertsDiv.innerHTML = '';
+
+            for (let alert of alerts) {
+                const change = ((alert.current - alert.prev) / alert.prev * 100).toFixed(1);
+                const alertClass = alert.status === 'green' ? 'alert-green' : alert.status === 'red' ? 'alert-red' : 'alert-amber';
+                const icon = alert.status === 'green' ? '📉' : '📈';
+
+                const alertEl = document.createElement('div');
+                alertEl.className = 'alert-item ' + alertClass;
+                alertEl.innerHTML = `
+                    <div>
+                        <strong>${alert.item}</strong>
+                        <div style="font-size: 0.85rem; margin-top: 0.25rem;">
+                            $${alert.prev.toFixed(2)} → $${alert.current.toFixed(2)} (${icon} ${Math.abs(change)}%)
+                        </div>
+                    </div>
+                    <div style="min-width: 100px; text-align: right;">
+                        <button class="btn-small">View</button>
+                    </div>
+                `;
+                alertsDiv.appendChild(alertEl);
+            }
+        }
+
+        // ============ SETTINGS ============
+        function openSettings() {
+            document.getElementById('settingClinicName').value = settings.name;
+            document.getElementById('settingAddress').value = settings.address;
+            document.getElementById('settingCity').value = settings.city;
+            document.getElementById('settingPostcode').value = settings.postcode;
+            document.getElementById('settingPhone').value = settings.phone;
+            document.getElementById('settingEmail').value = settings.email;
+            document.getElementById('settingGST').value = settings.gst;
+            document.getElementById('settingAmtech').value = settings.amtech_acc;
+            document.getElementById('settingContact').value = settings.contact;
+            document.getElementById('settingRep').value = settings.rep;
+            document.getElementById('settingLow').value = settings.low_threshold;
+            document.getElementById('settingCritical').value = settings.critical_threshold;
+            
+            openModal('settingsModal');
+        }
+
+        function saveSettings() {
+            settings.name = document.getElementById('settingClinicName').value;
+            settings.address = document.getElementById('settingAddress').value;
+            settings.city = document.getElementById('settingCity').value;
+            settings.postcode = document.getElementById('settingPostcode').value;
+            settings.phone = document.getElementById('settingPhone').value;
+            settings.email = document.getElementById('settingEmail').value;
+            settings.gst = document.getElementById('settingGST').value;
+            settings.amtech_acc = document.getElementById('settingAmtech').value;
+            settings.contact = document.getElementById('settingContact').value;
+            settings.rep = document.getElementById('settingRep').value;
+            settings.low_threshold = parseInt(document.getElementById('settingLow').value) || 40;
+            settings.critical_threshold = parseInt(document.getElementById('settingCritical').value) || 15;
+
+            updateHeaderDate();
+            updateStats();
+            renderInventory();
+            saveDataToStorage();
+            closeModal('settingsModal');
+        }
+
+        // ============ STOCK EDITOR ============
+        function openStockEditor() {
+            const tbody = document.getElementById('stockEditorBody');
+            tbody.innerHTML = '';
+
+            for (let item of stock) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><input type="text" value="${item.name}" onchange="updateStockItem(this, 'name')"></td>
+                    <td>
+                        <select onchange="updateStockItem(this, 'category', '${item.id}')">
+                            <option value="Dressings" ${item.category === 'Dressings' ? 'selected' : ''}>Dressings</option>
+                            <option value="Topical" ${item.category === 'Topical' ? 'selected' : ''}>Topical</option>
+                            <option value="Wound Care" ${item.category === 'Wound Care' ? 'selected' : ''}>Wound Care</option>
+                            <option value="PPE" ${item.category === 'PPE' ? 'selected' : ''}>PPE</option>
+                            <option value="Misc" ${item.category === 'Misc' ? 'selected' : ''}>Misc</option>
+                        </select>
+                    </td>
+                    <td><input type="number" value="${item.qty}" onchange="updateStockItem(this, 'qty', '${item.id}')"></td>
+                    <td><input type="number" value="${item.monthlyTarget}" onchange="updateStockItem(this, 'monthlyTarget', '${item.id}')"></td>
+                    <td><input type="number" step="0.01" value="${item.costEach}" onchange="updateStockItem(this, 'costEach', '${item.id}')"></td>
+                    <td><input type="text" value="${item.amtechCode}" onchange="updateStockItem(this, 'amtechCode', '${item.id}')"></td>
+                    <td><input type="text" value="${item.altCode || ''}" onchange="updateStockItem(this, 'altCode', '${item.id}')"></td>
+                    <td><button class="btn-danger btn-small" onclick="deleteStockItem('${item.id}')">×</button></td>
+                `;
+                tbody.appendChild(row);
+            }
+
+            openModal('stockEditorModal');
+        }
+
+        function updateStockItem(input, field, itemId) {
+            const item = stock.find(s => s.id === itemId || s.name === itemId);
+            if (!item) return;
+
+            if (field === 'name') {
+                item.name = input.value;
+            } else if (field === 'category') {
+                item.category = input.value;
+            } else if (field === 'qty') {
+                item.qty = parseInt(input.value) || 0;
+            } else if (field === 'monthlyTarget') {
+                item.monthlyTarget = parseInt(input.value) || 1;
+            } else if (field === 'costEach') {
+                item.costEach = parseFloat(input.value) || 0;
+            } else if (field === 'amtechCode') {
+                item.amtechCode = input.value;
+            } else if (field === 'altCode') {
+                item.altCode = input.value;
+            }
+        }
+
+        function deleteStockItem(itemId) {
+            if (confirm('Delete this item?')) {
+                stock = stock.filter(s => s.id !== itemId);
+                openStockEditor();
+            }
+        }
+
+        function addNewStockItem() {
+            const newItem = {
+                id: 'item_' + Date.now(),
+                name: 'New Item',
+                category: 'Misc',
+                qty: 0,
+                monthlyTarget: 10,
+                costEach: 0,
+                amtechCode: '',
+                altCode: '',
+                aliases: []
+            };
+            stock.push(newItem);
+            openStockEditor();
+        }
+
+        function saveStockEditor() {
+            updateStats();
+            renderInventory();
+            populateAdjustDropdown();
+            renderCostSavings();
+            renderSpendAnalysis();
+            saveDataToStorage();
+            closeModal('stockEditorModal');
+        }
+
+        // ============ EMAIL ORDER ============
+        function generateOrderEmail() {
+            const items = orderItems.filter(o => stock.find(s => s.id === o.id));
+            if (items.length === 0) {
+                alert('No items in order');
+                return '';
+            }
+
+            let subtotal = 0;
+            let itemsText = '';
+
+            for (let order of items) {
+                const item = stock.find(s => s.id === order.id);
+                if (item) {
+                    const lineTotal = item.costEach * order.qty;
+                    subtotal += lineTotal;
+                    itemsText += `${item.amtechCode} | ${item.name} | Qty: ${order.qty} | $${lineTotal.toFixed(2)}\n`;
+                }
+            }
+
+            const gst = subtotal * 0.15;
+            const total = subtotal + gst;
+
+            const email = `TO: sales@amtech.co.nz
+FROM: ${settings.email}
+SUBJECT: Supply Order - ${settings.name}
+
+---
+
+${settings.name}
+${settings.address}
+${settings.city} ${settings.postcode}
+Phone: ${settings.phone}
+Clinic Contact: ${settings.contact}
+GST #: ${settings.gst}
+Amtech Account: ${settings.amtech_acc}
+${settings.rep ? 'Sales Rep: ' + settings.rep : ''}
+
+ORDER DATE: ${new Date().toLocaleDateString('en-NZ')}
+
+ITEMS:
+${itemsText}
+SUBTOTAL: $${subtotal.toFixed(2)}
+GST (15%): $${gst.toFixed(2)}
+TOTAL: $${total.toFixed(2)}
+
+Thank you,
+${settings.contact}
+${settings.name}`;
+
+            return email;
+        }
+
+        function openEmailOrder() {
+            const email = generateOrderEmail();
+            if (!email) return;
+            
+            document.getElementById('emailPreview').textContent = email;
+            openModal('emailOrderModal');
+        }
+
+        function openEmailOrderFromQuick() {
+            const rows = document.querySelectorAll('#quickOrderBody tr');
+            const items = [];
+
+            rows.forEach(row => {
+                const nameCell = row.cells[0].textContent;
+                const codeCell = row.cells[1].textContent;
+                const qtyInput = row.querySelectorAll('input')[0];
+                const costCell = row.cells[4].textContent;
+
+                items.push({
+                    name: nameCell,
+                    code: codeCell,
+                    qty: parseInt(qtyInput.value) || 1,
+                    cost: parseFloat(costCell.replace('$', ''))
+                });
+            });
+
+            let subtotal = 0;
+            let itemsText = '';
+
+            for (let item of items) {
+                const lineTotal = item.cost * item.qty;
+                subtotal += lineTotal;
+                itemsText += `${item.code} | ${item.name} | Qty: ${item.qty} | $${lineTotal.toFixed(2)}\n`;
+            }
+
+            const gst = subtotal * 0.15;
+            const total = subtotal + gst;
+
+            const email = `TO: sales@amtech.co.nz
+FROM: ${settings.email}
+SUBJECT: Supply Order - ${settings.name}
+
+---
+
+${settings.name}
+${settings.address}
+${settings.city} ${settings.postcode}
+Phone: ${settings.phone}
+Clinic Contact: ${settings.contact}
+GST #: ${settings.gst}
+Amtech Account: ${settings.amtech_acc}
+${settings.rep ? 'Sales Rep: ' + settings.rep : ''}
+
+ORDER DATE: ${new Date().toLocaleDateString('en-NZ')}
+
+ITEMS:
+${itemsText}
+SUBTOTAL: $${subtotal.toFixed(2)}
+GST (15%): $${gst.toFixed(2)}
+TOTAL: $${total.toFixed(2)}
+
+Thank you,
+${settings.contact}
+${settings.name}`;
+
+            document.getElementById('emailPreview').textContent = email;
+            openModal('emailOrderModal');
+        }
+
+        function openInEmailClient() {
+            const email = document.getElementById('emailPreview').textContent;
+            const subject = encodeURIComponent('Supply Order - ' + settings.name);
+            const body = encodeURIComponent(email);
+            window.location.href = `mailto:sales@amtech.co.nz?subject=${subject}&body=${body}`;
+        }
+
+        function copyEmailText() {
+            const email = document.getElementById('emailPreview').textContent;
+            navigator.clipboard.writeText(email).then(() => {
+                alert('Email text copied to clipboard');
+            });
+        }
+
+        function exportCSV() {
+            const items = orderItems.filter(o => stock.find(s => s.id === o.id));
+            let csv = 'Item Name,Amtech Code,Qty,Unit Cost,Line Total\n';
+
+            for (let order of items) {
+                const item = stock.find(s => s.id === order.id);
+                if (item) {
+                    const lineTotal = item.costEach * order.qty;
+                    csv += `"${item.name}","${item.amtechCode}",${order.qty},$${item.costEach.toFixed(2)},$${lineTotal.toFixed(2)}\n`;
+                }
+            }
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'order-' + new Date().toISOString().split('T')[0] + '.csv';
+            a.click();
+        }
+
+        // ============ PDF ORDER GENERATION ============
+        function generateOrderPDF() {
+            const { jsPDF } = window.jspdf;
+            if (!jsPDF) {
+                alert('PDF library not loaded. Please check your internet connection and refresh.');
+                return;
+            }
+
+            const doc = new jsPDF();
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const today = new Date().toLocaleDateString('en-NZ', { year:'numeric', month:'long', day:'numeric' });
+            const orderRef = 'ORD-' + new Date().toISOString().replace(/[-:T]/g, '').substring(0, 12);
+
+            // ---- Gather order items (from Track Usage order list OR Quick Order) ----
+            let pdfItems = [];
+
+            // Check if Quick Order table has items
+            const quickRows = document.querySelectorAll('#quickOrderBody tr');
+            if (quickRows.length > 0) {
+                quickRows.forEach(row => {
+                    const name = row.cells[0].textContent;
+                    const code = row.cells[1].textContent;
+                    const qtyInput = row.querySelector('input[type="number"]');
+                    const qty = parseInt(qtyInput ? qtyInput.value : 1) || 1;
+                    const cost = parseFloat(row.cells[4].textContent.replace('$', ''));
+                    pdfItems.push({ name, code, qty, cost, lineTotal: cost * qty });
+                });
+            } else {
+                // Use the main order list
+                for (let order of orderItems) {
+                    const item = stock.find(s => s.id === order.id);
+                    if (item) {
+                        pdfItems.push({
+                            name: item.name,
+                            code: item.amtechCode,
+                            qty: order.qty,
+                            cost: item.costEach,
+                            lineTotal: item.costEach * order.qty
+                        });
+                    }
+                }
+            }
+
+            if (pdfItems.length === 0) {
+                alert('No items in the order to generate PDF.');
+                return;
+            }
+
+            const subtotal = pdfItems.reduce((sum, i) => sum + i.lineTotal, 0);
+            const gst = subtotal * 0.15;
+            const total = subtotal + gst;
+
+            // ============ PDF HEADER — Blue Banner ============
+            doc.setFillColor(30, 64, 175);
+            doc.rect(0, 0, pageWidth, 38, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(20);
+            doc.setFont('helvetica', 'bold');
+            doc.text('SUPPLY ORDER', 14, 16);
+
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.text(settings.name, 14, 26);
+            doc.text(settings.address + ', ' + settings.city + ' ' + settings.postcode, 14, 32);
+
+            // Right side — order ref & date
+            doc.setFontSize(9);
+            doc.text('Order Ref: ' + orderRef, pageWidth - 14, 16, { align: 'right' });
+            doc.text('Date: ' + today, pageWidth - 14, 22, { align: 'right' });
+            doc.text('GST #: ' + settings.gst, pageWidth - 14, 28, { align: 'right' });
+            doc.text('Account: ' + settings.amtech_acc, pageWidth - 14, 34, { align: 'right' });
+
+            // ============ FROM / TO section ============
+            let yPos = 48;
+            doc.setTextColor(30, 64, 175);
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'bold');
+            doc.text('FROM:', 14, yPos);
+            doc.text('TO:', 110, yPos);
+
+            doc.setTextColor(60, 60, 60);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            yPos += 6;
+            doc.text(settings.name, 14, yPos);
+            doc.text('Amtech Medical Ltd', 110, yPos);
+            yPos += 5;
+            doc.text(settings.address, 14, yPos);
+            doc.text('sales@amtech.co.nz', 110, yPos);
+            yPos += 5;
+            doc.text(settings.city + ' ' + settings.postcode, 14, yPos);
+            yPos += 5;
+            doc.text('Ph: ' + settings.phone, 14, yPos);
+            yPos += 5;
+            doc.text('Contact: ' + settings.contact, 14, yPos);
+            if (settings.rep) {
+                yPos += 5;
+                doc.text('Rep: ' + settings.rep, 14, yPos);
+            }
+
+            // ============ ORDER TABLE ============
+            yPos += 10;
+
+            const tableData = pdfItems.map((item, idx) => [
+                idx + 1,
+                item.code || '—',
+                item.name,
+                item.qty,
+                '$' + item.cost.toFixed(2),
+                '$' + item.lineTotal.toFixed(2)
+            ]);
+
+            doc.autoTable({
+                startY: yPos,
+                head: [['#', 'Product Code', 'Item Description', 'Qty', 'Unit Price', 'Line Total']],
+                body: tableData,
+                theme: 'grid',
+                headStyles: {
+                    fillColor: [30, 64, 175],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    fontSize: 9
+                },
+                bodyStyles: {
+                    fontSize: 9,
+                    textColor: [40, 40, 40]
+                },
+                alternateRowStyles: {
+                    fillColor: [245, 247, 250]
+                },
+                columnStyles: {
+                    0: { cellWidth: 10, halign: 'center' },
+                    1: { cellWidth: 30 },
+                    2: { cellWidth: 'auto' },
+                    3: { cellWidth: 15, halign: 'center' },
+                    4: { cellWidth: 25, halign: 'right' },
+                    5: { cellWidth: 28, halign: 'right' }
+                },
+                margin: { left: 14, right: 14 }
+            });
+
+            // ============ TOTALS ============
+            let totalsY = doc.lastAutoTable.finalY + 8;
+            const totalsX = pageWidth - 14;
+
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(80, 80, 80);
+            doc.text('Subtotal (excl. GST):', totalsX - 42, totalsY, { align: 'right' });
+            doc.text('$' + subtotal.toFixed(2), totalsX, totalsY, { align: 'right' });
+
+            totalsY += 6;
+            doc.text('GST (15%):', totalsX - 42, totalsY, { align: 'right' });
+            doc.text('$' + gst.toFixed(2), totalsX, totalsY, { align: 'right' });
+
+            totalsY += 2;
+            doc.setDrawColor(30, 64, 175);
+            doc.setLineWidth(0.5);
+            doc.line(totalsX - 80, totalsY, totalsX, totalsY);
+
+            totalsY += 7;
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(30, 64, 175);
+            doc.text('TOTAL (incl. GST):', totalsX - 42, totalsY, { align: 'right' });
+            doc.text('$' + total.toFixed(2), totalsX, totalsY, { align: 'right' });
+
+            // ============ FOOTER ============
+            totalsY += 16;
+            doc.setFontSize(8);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(120, 120, 120);
+            doc.text('This order was generated by StockAI — Clinical Supply Tracker for NZ Healthcare', 14, totalsY);
+            totalsY += 4;
+            doc.text('Please direct queries to ' + settings.email + ' or phone ' + settings.phone, 14, totalsY);
+
+            // Page border line at bottom
+            const pageHeight = doc.internal.pageSize.getHeight();
+            doc.setFillColor(30, 64, 175);
+            doc.rect(0, pageHeight - 4, pageWidth, 4, 'F');
+
+            // ============ SAVE ============
+            const filename = 'StockAI-Order-' + new Date().toISOString().split('T')[0] + '.pdf';
+            doc.save(filename);
+        }
+
+        // ============ MODALS ============
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        function openPrivacy() {
+            openModal('privacyModal');
+        }
+
+        function acknowledgePrivacy() {
+            privacyAcknowledged = true;
+            saveDataToStorage();
+            closeModal('privacyModal');
+        }
+
+        // ============ TABS ============
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'manager-view') {
+                renderUsageHistory();
+            } else if (tabName === 'track-usage') {
+                renderUsageHistory();
+            }
+        }
+
+        // ============ STARTUP ============
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
